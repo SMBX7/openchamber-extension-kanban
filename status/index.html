@@ -268,13 +268,21 @@
       }
       .card.current .card-body { flex: none; }
       .card > .card-meta { align-self: flex-start; }
-      /* Los cuatro botones en un bloque de 2x2 pegado a la derecha: la papelera
-         y el tick arriba, el lápiz y la cita debajo, sin robar ancho al título. */
+      /* En las ideas, los cuatro botones son un bloque de 2x2 pegado a la
+         derecha: la papelera y el tick arriba, el lápiz y la cita debajo, sin
+         robar ancho al título. */
       .card-actions {
         flex: none; align-self: flex-start;
         display: grid; grid-template-columns: repeat(2, 22px); grid-auto-rows: 22px; gap: 3px;
       }
-      .card.current .card-actions { align-self: flex-end; }
+      /* En la tarjeta en curso son un pie dentro del panel del título: los
+         mismos cuatro botones en una fila, a la derecha. Entre la cabecera y el
+         título flotaban solos en mitad de la tarjeta y empujaban el título
+         hacia abajo. */
+      .card.current .card-actions {
+        display: flex; justify-content: flex-end; align-items: center; gap: 3px;
+        margin-top: 4px;
+      }
       .card.current .card-name { flex: none; width: 100%; }
       .card-delete { color: var(--oc-muted); }
       .card-delete:hover {
@@ -478,8 +486,11 @@
         border-color: color-mix(in srgb, var(--mint) 55%, var(--oc-border));
         background: color-mix(in srgb, var(--mint) 14%, transparent);
       }
+      /* La píldora de sesión usa el ancho que sobra de la cabecera: un título
+         largo se corta al final del espacio real, no a los 132 px con medio
+         hueco libre al lado. */
       .session-pick {
-        max-width: 132px; height: 22px; display: inline-flex; align-items: center; gap: 3px;
+        max-width: 100%; flex: 0 1 auto; height: 22px; display: inline-flex; align-items: center; gap: 3px;
         border: 1px solid var(--oc-border); border-radius: 6px;
         background: var(--oc-elevated); color: var(--oc-muted);
         font-size: 10.5px; padding: 1px 5px; min-width: 0;

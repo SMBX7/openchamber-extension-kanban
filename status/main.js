@@ -2561,8 +2561,8 @@ ${checklist.join("\n")}` : ""
       citeButton(current, state.data?.workName || "")
     );
     const body = el2("div", "card-body");
-    body.append(renderTitle(current));
-    card.append(head, actions, body);
+    body.append(renderTitle(current), actions);
+    card.append(head, body);
     if (state.askSession === current.id && !current.sessionId) {
       const row = el2("div", "card-pending");
       row.append(el2("span", "card-pending-text", "\xBFAbrir sesi\xF3n?"));

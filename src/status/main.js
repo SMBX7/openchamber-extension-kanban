@@ -812,8 +812,9 @@ const renderCurrent = (current) => {
     head.append(back);
   }
 
-  // The four actions are one compact 2x2 block on the right: trash and tick on
-  // top, the pencil and the quote under them.
+  // The four actions are a row in a footer inside the title panel, aligned to
+  // the right: between the header and the title they floated alone in the
+  // middle of the card and pushed the title down for no reason.
   const actions = el('div', 'card-actions');
   actions.append(
     deleteButton(current),
@@ -823,8 +824,8 @@ const renderCurrent = (current) => {
   );
 
   const body = el('div', 'card-body');
-  body.append(renderTitle(current));
-  card.append(head, actions, body);
+  body.append(renderTitle(current), actions);
+  card.append(head, body);
 
   if (state.askSession === current.id && !current.sessionId) {
     const row = el('div', 'card-pending');
