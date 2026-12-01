@@ -1826,6 +1826,18 @@ ${GUEST_SCROLLBAR_CSS}
 ${UI_SIZE_CSS}
 ${GUEST_UI_LOOK_CSS}`;
 
+  // src/shared/citation.js
+  var CITATION_TEXT_MAX = 16e3;
+  var citationText = (card, listName, boardName) => {
+    const checklist = (card?.taskLists || []).flatMap((taskList) => taskList.tasks.map((task) => `- ${task.name}`)).slice(0, 12);
+    return [
+      `Tarjeta del kanban \xAB${boardName || ""}\xBB: \xAB${card?.name || ""}\xBB (id ${card?.id || ""}${listName ? `, columna ${listName}` : ""}).`,
+      card?.description ? `Descripci\xF3n: ${card.description}` : "",
+      checklist.length ? `Checklist:
+${checklist.join("\n")}` : ""
+    ].filter(Boolean).join("\n").slice(0, CITATION_TEXT_MAX);
+  };
+
   // src/status/main.js
   var host = connectHost();
   var root = document.querySelector("#root");
@@ -1837,6 +1849,7 @@ ${GUEST_UI_LOOK_CSS}`;
     back: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
     trash: '<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 12h10l1-12"/>',
     open: '<path d="M14 4h6v6M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+    quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2h-1a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h1a6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H6a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h1a6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
     edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
@@ -2036,6 +2049,30 @@ ${GUEST_UI_LOOK_CSS}`;
       button2.focus();
       return;
     }
+  };
+  var citeButton = (card, listName) => {
+    const button2 = el2("button", "card-cite");
+    button2.type = "button";
+    button2.title = `Citar la tarjeta ${card.name || ""} en el chat`;
+    button2.setAttribute("aria-label", button2.title);
+    button2.disabled = state.busy;
+    button2.append(icon2("quote"));
+    button2.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      state.error = "";
+      try {
+        const answer = await api("GET", `/card?id=${encodeURIComponent(card.id)}`);
+        if (!answer?.card) throw new Error("Esa tarjeta ya no existe.");
+        await host.compose({
+          text: citationText(answer.card, listName, state.data?.board?.name || "").slice(0, CITATION_TEXT_MAX),
+          mode: "append"
+        });
+      } catch (error) {
+        state.error = error?.message || "No se pudo citar la tarjeta.";
+        render();
+      }
+    });
+    return button2;
   };
   var editButton = (card) => {
     if (state.editId === card.id) {
@@ -2479,6 +2516,7 @@ ${GUEST_UI_LOOK_CSS}`;
     if (current.sessionId) head.append(openButton(current.sessionId));
     head.append(el2("span", "card-head-spacer"));
     head.append(editButton(current));
+    head.append(citeButton(current, state.data?.workName || ""));
     head.append(deleteButton(current));
     if (state.data?.backlogId) {
       const back = el2("button", "session-back");
@@ -2525,7 +2563,7 @@ ${GUEST_UI_LOOK_CSS}`;
       if (state.data?.project?.autoSession) state.askSession = idea.id;
       void act(`start-${idea.id}`);
     };
-    meta.append(editButton(idea), deleteButton(idea), tickButton("Empezar idea", "Empezar", startIdea));
+    meta.append(editButton(idea), citeButton(idea, state.data?.backlogName || ""), deleteButton(idea), tickButton("Empezar idea", "Empezar", startIdea));
     card.append(body, meta);
     return card;
   };

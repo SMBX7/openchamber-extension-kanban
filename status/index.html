@@ -281,6 +281,12 @@
         background: color-mix(in srgb, var(--oc-danger, #f87171) 18%, transparent);
       }
       .card-delete .icon { width: 12px; height: 12px; }
+      .card-cite .icon { width: 12px; height: 12px; }
+      .card-cite:hover {
+        color: var(--oc-fg);
+        border-color: color-mix(in srgb, var(--oc-fg) 25%, var(--oc-border));
+        background: var(--oc-hover);
+      }
       .summary-add {
         width: 18px; height: 18px; flex: none; display: grid; place-items: center;
         padding: 0; line-height: 0;
@@ -441,7 +447,7 @@
         color: var(--oc-muted); font-size: 10px; white-space: nowrap;
         margin-right: 2px;
       }
-      .tick, .open, .card-delete {
+      .tick, .open, .card-delete, .card-cite {
         width: 22px; height: 22px; flex: none; display: grid; place-items: center;
         padding: 0; line-height: 0;
         border: 1px solid var(--oc-border); border-radius: var(--radius-btn);
@@ -451,12 +457,13 @@
       }
       html[data-oc-theme="light"] .tick,
       html[data-oc-theme="light"] .card-delete,
+      html[data-oc-theme="light"] .card-cite,
       html[data-oc-theme="light"] .open,
       html[data-oc-theme="light"] .session-pick,
       html[data-oc-theme="light"] .session-create {
         box-shadow: 2px 2px 5px rgba(54, 70, 94, .12), -2px -2px 5px rgba(255, 255, 255, .8);
       }
-      .tick:active, .open:active, .card-delete:active, .session-pick:active, .session-create:active {
+      .tick:active, .open:active, .card-delete:active, .card-cite:active, .session-pick:active, .session-create:active {
         box-shadow: inset 2px 2px 4px rgba(0, 0, 0, .24), inset -1px -1px 3px rgba(255, 255, 255, .03);
       }
       .tick:hover, .open:hover {

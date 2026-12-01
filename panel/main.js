@@ -3403,7 +3403,7 @@ ${card.description}`.toLowerCase();
       fact("IDEAS", "el + de la columna crea una tarjeta. El l\xE1piz abre la tarjeta para editar t\xEDtulo, detalles, checklist y sesi\xF3n, y para borrarla. El tic la pasa a EN PROGRESO."),
       fact("EN PROGRESO", "es la tarjeta actual. Al moverla queda vinculada a la sesi\xF3n en la que est\xE1s. En manual abres la sesi\xF3n del lote con el + del Work Status y el agente deja la tarjeta para que la revises; en autom\xE1tico te pregunta antes de sumar cada tarjeta y el agente la mueve a HECHO al terminar."),
       fact("HECHO", "la tarjeta queda terminada. El bot\xF3n de la columna HECHO cierra el lote: pide el resumen de cada sesi\xF3n y suelta las tarjetas; la sesi\xF3n sigue abierta para que la archives."),
-      fact("Citar", "el bot\xF3n de comillas pega en el mensaje su tablero, t\xEDtulo, id, columna y detalles, y deja la tarjeta vinculada a la sesi\xF3n del chat: si est\xE1 en IDEAS pasa a EN PROGRESO y aparece en el Work Status. No toca una tarjeta que ya tiene sesi\xF3n ni una de HECHO.")
+      fact("Citar", "el bot\xF3n de comillas, en el panel y en el Work Status, pega en el mensaje su tablero, t\xEDtulo, id, columna y detalles. Desde el panel deja adem\xE1s la tarjeta vinculada a la sesi\xF3n del chat: si est\xE1 en IDEAS pasa a EN PROGRESO y aparece en el Work Status. No toca una tarjeta que ya tiene sesi\xF3n ni una de HECHO.")
     );
     sesionesBox.append(el2("p", "settings-note", "Al cerrar el lote se sueltan sus tarjetas: si vuelves a mover una, se suma al lote que siga abierto o abre uno nuevo. La sesi\xF3n sigue abierta para que la archives cuando quieras."));
     sesiones.append(sesionesBox);

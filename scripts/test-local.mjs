@@ -59,6 +59,40 @@ await build({
 const { DEFAULT_LIST_NAMES, ensureDefaultLists, POSITION_STEP } = require(defaultsBundle);
 const client = new LocalClient({});
 
+// The citation text is shared by the panel and the Work Status, so its shape
+// (what the agent needs to find the card) is pinned here, not in the UI.
+const citationBundle = join(dir, 'citation.cjs');
+await build({
+  entryPoints: [new URL('../src/shared/citation.js', import.meta.url).pathname],
+  bundle: true,
+  outfile: citationBundle,
+  platform: 'node',
+  format: 'cjs',
+  logLevel: 'silent',
+});
+const { CITATION_TEXT_MAX, citationText } = require(citationBundle);
+const cited = citationText(
+  {
+    id: 'card-1',
+    name: 'Cobrar luz',
+    description: 'Subir la factura',
+    taskLists: [{ tasks: [{ name: 'Revisar' }, { name: 'Aprobar' }] }],
+  },
+  'EN PROGRESO',
+  'SBA-Proyecto',
+);
+assert.ok(cited.includes('«SBA-Proyecto»'), 'the citation names the board');
+assert.ok(cited.includes('«Cobrar luz»'), 'the citation names the card');
+assert.ok(cited.includes('id card-1'), 'the citation carries the id');
+assert.ok(cited.includes('columna EN PROGRESO'), 'the citation carries the column');
+assert.ok(cited.includes('Descripción: Subir la factura'), 'the citation carries the description');
+assert.ok(cited.includes('- Revisar') && cited.includes('- Aprobar'), 'the citation carries the checklist');
+assert.equal(
+  citationText({ id: 'x', name: 'y'.repeat(40000) }, '', '').length,
+  CITATION_TEXT_MAX,
+  'the citation stops at the host limit',
+);
+
 assert.deepEqual(DEFAULT_LIST_NAMES, ['IDEAS', 'EN PROGRESO', 'HECHO']);
 
 const board = await client.readBoard();
@@ -412,6 +446,11 @@ try {
   assert.equal(kept.kept, true, 'a cite on a linked card keeps the existing link');
   const afterCite = await get(`/link?cardId=${idea.card.id}`, projectA);
   assert.equal(afterCite.link.sessionId, 'ses-cite', 'the cite never steals the card');
+
+  // The Work Status draws the quote on every card, so it needs the column name
+  // of the cards it shows in work, not only the ideas' one.
+  const workView = await get('/work', projectA);
+  assert.equal(workView.workName, before.lists.find((list) => list.id === before.workListId).name, 'the Work Status knows the work column name');
 } finally {
   service.kill('SIGTERM');
   if (service.exitCode === null) {

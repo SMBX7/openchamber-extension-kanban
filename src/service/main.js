@@ -882,6 +882,7 @@ const routes = {
         : null,
       current,
       working,
+      workName: workList?.name || '',
       ideas: backlogCards.slice(0, 50).map((card) => ({ id: card.id, name: card.name })),
       backlogId: backlog?.id || '',
       backlogName: backlog?.name || '',

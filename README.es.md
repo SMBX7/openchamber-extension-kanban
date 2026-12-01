@@ -175,8 +175,8 @@ lateral derecha.
 <img src="docs/status.png" width="420" alt="La sección Work Status">
 
 - Todas las tarjetas de EN PROGRESO en ámbar, con sus botones: elegir su sesión,
-  abrirla o crear una con `+`; devolver la tarjeta a ideas con la flecha o completarla
-  con el tic.
+  abrirla o crear una con `+`; citarla en el chat con las comillas, devolverla a ideas con
+  la flecha o completarla con el tic.
 - Los títulos se recortan a dos líneas; pulsa el texto o la flecha para leerlo entero, o
   el lápiz para editarlo.
 - La etiqueta **Auto**/**Manual** junto al nombre del tablero cambia el modo.
@@ -186,12 +186,13 @@ lateral derecha.
 
 ### Citar una tarjeta
 
-Cada tarjeta lleva un botón de comillas junto al lápiz. Al pulsarlo, su cita se pega en el
-mensaje que tengas abierto en el chat: el tablero, el título, el id, la columna y los
-detalles, para que el agente la trabaje sin abrir el panel. Además deja la tarjeta
-vinculada a la sesión de ese chat, así que aparece en el Work Status: si aún está en IDEAS
-pasa a EN PROGRESO. Una tarjeta que ya tiene sesión conserva su enlace, y una de HECHO no
-se toca.
+El botón de comillas está en cada tarjeta del panel y en cada tarjeta del Work Status. Al
+pulsarlo, la cita se pega en el mensaje que tengas abierto en el chat: el tablero, el
+título, el id, la columna y los detalles, para que el agente la trabaje sin abrir el panel.
+Desde el panel, además, la tarjeta queda vinculada a la sesión de ese chat, así que aparece
+en el Work Status: si aún está en IDEAS pasa a EN PROGRESO. Una tarjeta que ya tiene sesión
+conserva su enlace, y una de HECHO no se toca. Desde el Work Status solo se pega la cita: la
+tarjeta ya está en su sitio.
 
 ## Sesiones: manual y automático
 

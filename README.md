@@ -170,8 +170,8 @@ The Work Status section beside the chat; it lets you work without opening the pa
 <img src="docs/status.png" width="420" alt="The Work Status section">
 
 - Every card in IN PROGRESS in amber, with its buttons: choose its session, open it, or
-  create one with `+`; send the card back to ideas with the arrow, or complete it with
-  the tick.
+  create one with `+`; cite it in the chat with the quote button, send the card back to
+  ideas with the arrow, or complete it with the tick.
 - Titles clamp to two lines; click the text or the chevron to read the whole title, or
   the pencil to edit it.
 - The **Auto**/**Manual** pill next to the board name changes the mode.
@@ -181,11 +181,13 @@ The Work Status section beside the chat; it lets you work without opening the pa
 
 ### Citing a card
 
-Every card has a quote button next to its pencil. Picking it pastes the card's citation into
-the message open in the chat: the board, the title, the id, the column and the details, so
-the agent can work the card without opening the panel. It also claims the card for the
-chat's session, so the card shows up in the Work Status: one still in IDEAS moves to
-IN PROGRESS. A card that already has a session keeps its link, and a done card stays done.
+The quote button is on every card in the panel and on every card in the Work Status.
+Picking it pastes the card's citation into the message open in the chat: the board, the
+title, the id, the column and the details, so the agent can work the card without opening
+the panel. From the panel it also claims the card for the chat's session, so the card shows
+up in the Work Status: one still in IDEAS moves to IN PROGRESS. A card that already has a
+session keeps its link, and a done card stays done. From the Work Status it only pastes the
+citation: the card is already where it belongs.
 
 ## Sessions: manual and automatic
 
