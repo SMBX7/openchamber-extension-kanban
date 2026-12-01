@@ -1853,7 +1853,37 @@ ${checklist.join("\n")}` : ""
     edit: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
-  var STATUS_HEIGHT = 320;
+  var STATUS_MAX = 320;
+  var STATUS_MIN = 24;
+  var contentHeight = 0;
+  var shownHeight = 0;
+  var applyHeight = (height) => {
+    const next = Math.round(Math.min(STATUS_MAX, Math.max(STATUS_MIN, height)));
+    if (!Number.isFinite(next) || next === shownHeight) return;
+    shownHeight = next;
+    host.setHeight(next).catch(() => {
+    });
+  };
+  var fitHeight = () => {
+    const status = root.querySelector(".status");
+    const scroll = root.querySelector(".status-scroll");
+    if (!status) return;
+    const heightBefore = status.style.height;
+    const flexBefore = scroll ? scroll.style.flex : "";
+    const overflowBefore = scroll ? scroll.style.overflowY : "";
+    status.style.height = "auto";
+    if (scroll) {
+      scroll.style.flex = "none";
+      scroll.style.overflowY = "visible";
+    }
+    contentHeight = Math.ceil(status.getBoundingClientRect().height);
+    status.style.height = heightBefore;
+    if (scroll) {
+      scroll.style.flex = flexBefore;
+      scroll.style.overflowY = overflowBefore;
+    }
+    applyHeight(contentHeight);
+  };
   var state = { data: null, error: "", busy: false, booted: false, picking: false, menuOpen: false, adding: false, draft: "", confirmId: "", askSession: "", pendingDelete: null, sessions: [], sessionsProjectId: "", sessionsAt: 0, directory: "", editId: "", editDraft: "", expanded: /* @__PURE__ */ new Set() };
   var confirmTimer = null;
   var poll = null;
@@ -2249,8 +2279,7 @@ ${checklist.join("\n")}` : ""
     document.querySelector(".session-menu")?.remove();
     if (!state.menuOpen) return;
     state.menuOpen = false;
-    host.setHeight(STATUS_HEIGHT).catch(() => {
-    });
+    applyHeight(contentHeight || STATUS_MIN);
     render();
   };
   var openSessionMenu = async (current, anchor) => {
@@ -2264,8 +2293,7 @@ ${checklist.join("\n")}` : ""
     }
     document.querySelector(".session-menu")?.remove();
     state.menuOpen = true;
-    await host.setHeight(STATUS_HEIGHT).catch(() => {
-    });
+    applyHeight(STATUS_MAX);
     const menu = el2("div", "session-menu");
     const rect = anchor.getBoundingClientRect();
     const width = Math.min(240, window.innerWidth - 8);
@@ -2606,11 +2634,13 @@ ${checklist.join("\n")}` : ""
     if (!data) {
       wrap.append(el2("div", "muted", state.error || "Cargando\u2026"));
       root.append(wrap);
+      fitHeight();
       return;
     }
     if (data.connected === false) {
       wrap.append(el2("div", "warning", "Conecta Kanban con Planka desde el panel de Kanban (barra lateral derecha)."));
       root.append(wrap);
+      fitHeight();
       return;
     }
     wrap.append(renderSummary(data));
@@ -2652,7 +2682,17 @@ ${checklist.join("\n")}` : ""
     root.append(wrap);
     const nextScroll = root.querySelector(".status-scroll");
     if (nextScroll && scrollTop) nextScroll.scrollTop = scrollTop;
+    fitHeight();
   };
+  var lastWidth = 0;
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      const width = Math.round(root.getBoundingClientRect().width);
+      if (!width || width === lastWidth) return;
+      lastWidth = width;
+      fitHeight();
+    }).observe(root);
+  }
   var load = async (force = false) => {
     if (state.adding && !force) return;
     if (inFlight && !force) return;
@@ -2683,8 +2723,6 @@ ${checklist.join("\n")}` : ""
     applyHostReady(context, document.documentElement);
     if (state.booted) return;
     state.booted = true;
-    host.setHeight(STATUS_HEIGHT).catch(() => {
-    });
     void load(true);
     startPolling();
   });

@@ -18,11 +18,44 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
 };
 
-// The Work Status is a section the host sizes to this number. 190 fitted a card
-// and a half, so the list was only readable while the session menu was open
-// (which asked for 320). The section starts tall and stays there: three cards
-// are visible with the menu closed.
-const STATUS_HEIGHT = 320;
+// The Work Status is a section the host sizes to the page. It starts at the
+// manifest height and then follows its content: no cards is a couple of notes,
+// one card is one card. The host never grows a section past 320 px, so from
+// five cards on the list scrolls inside that height.
+const STATUS_MAX = 320;
+const STATUS_MIN = 24;
+let contentHeight = 0;
+let shownHeight = 0;
+
+const applyHeight = (height) => {
+  const next = Math.round(Math.min(STATUS_MAX, Math.max(STATUS_MIN, height)));
+  if (!Number.isFinite(next) || next === shownHeight) return;
+  shownHeight = next;
+  host.setHeight(next).catch(() => {});
+};
+
+// Measure the content, not the frame: the status is 100% tall and its scroll
+// fills the rest, so the frame is taken out of the flow while measuring.
+const fitHeight = () => {
+  const status = root.querySelector('.status');
+  const scroll = root.querySelector('.status-scroll');
+  if (!status) return;
+  const heightBefore = status.style.height;
+  const flexBefore = scroll ? scroll.style.flex : '';
+  const overflowBefore = scroll ? scroll.style.overflowY : '';
+  status.style.height = 'auto';
+  if (scroll) {
+    scroll.style.flex = 'none';
+    scroll.style.overflowY = 'visible';
+  }
+  contentHeight = Math.ceil(status.getBoundingClientRect().height);
+  status.style.height = heightBefore;
+  if (scroll) {
+    scroll.style.flex = flexBefore;
+    scroll.style.overflowY = overflowBefore;
+  }
+  applyHeight(contentHeight);
+};
 
 const state = { data: null, error: '', busy: false, booted: false, picking: false, menuOpen: false, adding: false, draft: '', confirmId: '', askSession: '', pendingDelete: null, sessions: [], sessionsProjectId: '', sessionsAt: 0, directory: '', editId: '', editDraft: '', expanded: new Set() };
 let confirmTimer = null;
@@ -485,7 +518,7 @@ const closeSessionMenu = () => {
   document.querySelector('.session-menu')?.remove();
   if (!state.menuOpen) return;
   state.menuOpen = false;
-  host.setHeight(STATUS_HEIGHT).catch(() => {});
+  applyHeight(contentHeight || STATUS_MIN);
   render();
 };
 
@@ -500,7 +533,7 @@ const openSessionMenu = async (current, anchor) => {
   }
   document.querySelector('.session-menu')?.remove();
   state.menuOpen = true;
-  await host.setHeight(STATUS_HEIGHT).catch(() => {});
+  applyHeight(STATUS_MAX);
   const menu = el('div', 'session-menu');
   const rect = anchor.getBoundingClientRect();
   const width = Math.min(240, window.innerWidth - 8);
@@ -875,11 +908,13 @@ const render = () => {
   if (!data) {
     wrap.append(el('div', 'muted', state.error || 'Cargando…'));
     root.append(wrap);
+    fitHeight();
     return;
   }
   if (data.connected === false) {
     wrap.append(el('div', 'warning', 'Conecta Kanban con Planka desde el panel de Kanban (barra lateral derecha).'));
     root.append(wrap);
+    fitHeight();
     return;
   }
   wrap.append(renderSummary(data));
@@ -921,7 +956,21 @@ const render = () => {
   root.append(wrap);
   const nextScroll = root.querySelector('.status-scroll');
   if (nextScroll && scrollTop) nextScroll.scrollTop = scrollTop;
+  // The section follows its content: a note is a note, one card is one card.
+  fitHeight();
 };
+
+// Titles wrap differently when the panel changes width; the frame resize is the
+// one change a content measure cannot see.
+let lastWidth = 0;
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(() => {
+    const width = Math.round(root.getBoundingClientRect().width);
+    if (!width || width === lastWidth) return;
+    lastWidth = width;
+    fitHeight();
+  }).observe(root);
+}
 
 const load = async (force = false) => {
   if (state.adding && !force) return;
@@ -956,7 +1005,7 @@ host.onReady((context) => {
   applyHostReady(context, document.documentElement);
   if (state.booted) return;
   state.booted = true;
-  host.setHeight(STATUS_HEIGHT).catch(() => {});
+  // The first render measures the content and asks for the height it needs.
   void load(true);
   startPolling();
 });

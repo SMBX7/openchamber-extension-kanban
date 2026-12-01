@@ -174,6 +174,8 @@ lateral derecha.
 
 <img src="docs/status.png" width="420" alt="La sección Work Status">
 
+- La sección mide lo que tiene: sin tarjetas son un par de líneas, y crece con
+  cada tarjeta hasta 320 px; a partir de ahí, la lista se desplaza.
 - Todas las tarjetas de EN PROGRESO en ámbar, con sus botones: elegir su sesión,
   abrirla o crear una con `+`; citarla en el chat con las comillas, devolverla a ideas con
   la flecha o completarla con el tic.

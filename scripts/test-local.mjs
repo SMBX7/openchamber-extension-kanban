@@ -900,14 +900,17 @@ assert.deepEqual(field(2, 3), { height: 48, scroll: true }, 'a third line scroll
 assert.deepEqual(field(4, 4), { height: 80, scroll: false }, 'four lines fit the description');
 assert.deepEqual(field(4, 6), { height: 80, scroll: true }, 'a longer description scrolls');
 
-// The Work Status section is sized by the manifest before any script runs, and
-// 190px showed a card and a half: three cards only fitted while the session
-// menu asked for more height. It has to open tall.
+// The Work Status opens at the manifest height and then sizes itself to its
+// content: no cards is a couple of notes, and the host caps the section at
+// 320 px, so the list scrolls from there. The initial frame must not reserve
+// the space of five cards while the board is empty.
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 assert.ok(
-  manifest.openchamber.contributes.statusSection.height >= 320,
-  'the Work Status opens tall enough for three cards',
+  manifest.openchamber.contributes.statusSection.height <= 160,
+  'the Work Status opens small instead of reserving five cards',
 );
+const statusBundle = readFileSync(new URL('../status/main.js', import.meta.url), 'utf8');
+assert.ok(statusBundle.includes('setHeight'), 'the Work Status asks the host for its height');
 
 // 1.9.1: the Planka session and the local boards live in ~/.kanban, outside the
 // folder an update replaces, so updating stops signing the user out. The data

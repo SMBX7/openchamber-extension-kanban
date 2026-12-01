@@ -169,6 +169,8 @@ The Work Status section beside the chat; it lets you work without opening the pa
 
 <img src="docs/status.png" width="420" alt="The Work Status section">
 
+- The section sizes itself to what it holds: a couple of lines with no cards, growing
+  with each card up to 320 px, and scrolling the list from there.
 - Every card in IN PROGRESS in amber, with its buttons: choose its session, open it, or
   create one with `+`; cite it in the chat with the quote button, send the card back to
   ideas with the arrow, or complete it with the tick.
