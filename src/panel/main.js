@@ -1730,7 +1730,7 @@ const openSettings = () => {
     fact('IDEAS', 'el + de la columna crea una tarjeta. El lápiz abre la tarjeta para editar título, detalles, checklist y sesión, y para borrarla. El tic la pasa a EN PROGRESO.'),
     fact('EN PROGRESO', 'es la tarjeta actual. Al moverla queda vinculada a la sesión en la que estás. En manual abres la sesión del lote con el + del Work Status y el agente deja la tarjeta para que la revises; en automático te pregunta antes de sumar cada tarjeta y el agente la mueve a HECHO al terminar.'),
     fact('HECHO', 'la tarjeta queda terminada. El botón de la columna HECHO cierra el lote: pide el resumen de cada sesión y suelta las tarjetas; la sesión sigue abierta para que la archives.'),
-    fact('Citar', 'el botón de comillas de una tarjeta pega en el mensaje su tablero, título, id, columna y detalles, para que el agente la trabaje sin abrir el panel. No mueve la tarjeta de columna.'),
+    fact('Citar', 'el botón de comillas pega en el mensaje su tablero, título, id, columna y detalles, y deja la tarjeta vinculada a la sesión del chat: si está en IDEAS pasa a EN PROGRESO y aparece en el Work Status. No toca una tarjeta que ya tiene sesión ni una de HECHO.'),
   );
   sesionesBox.append(el('p', 'settings-note', 'Al cerrar el lote se sueltan sus tarjetas: si vuelves a mover una, se suma al lote que siga abierto o abre uno nuevo. La sesión sigue abierta para que la archives cuando quieras.'));
   sesiones.append(sesionesBox);
@@ -1983,23 +1983,50 @@ const buildCard = (card, listIndex, inProgress = false, listName = '') => {
   }
   if (meta.childNodes.length) node.append(meta);
 
-  // The quote pastes the card's citation into the open chat. It never opens the
-  // sheet or moves the card: the agent decides what to do with it.
+  // The quote pastes the card's citation into the open chat and claims the card
+  // for the chat's session, so it also shows up in the Work Status: a card still
+  // in IDEAS moves to EN PROGRESO, as the service does on every link. It never
+  // opens the sheet, and it never takes a card another session already has (a
+  // cited card that is done keeps its column and its link).
   const cite = el('button', 'card-cite');
   cite.type = 'button';
   cite.title = `Citar la tarjeta ${card.name} en el chat`;
   cite.setAttribute('aria-label', `Citar la tarjeta ${card.name} en el chat`);
   cite.append(makeIcon('quote'));
-  cite.addEventListener('click', (event) => {
+  cite.addEventListener('click', async (event) => {
     event.stopPropagation();
     const boardName = state.snapshot?.board?.name || state.snapshot?.name || '';
-    host
-      .compose({
+    try {
+      await host.compose({
         text: citationText(card, listName, boardName).slice(0, CITATION_TEXT_MAX),
         mode: 'append',
-      })
-      .then(() => toast('success', 'Cita añadida al chat.'))
-      .catch((error) => toast('error', error?.message || 'No se pudo citar la tarjeta.'));
+      });
+    } catch (error) {
+      toast('error', error?.message || 'No se pudo citar la tarjeta.');
+      return;
+    }
+    const session = state.session;
+    const done = Boolean(state.snapshot?.doneListId) && card.listId === state.snapshot.doneListId;
+    if (!session?.id || done) {
+      toast('success', 'Cita añadida al chat.');
+      return;
+    }
+    try {
+      const answer = await api('POST', '/link', {
+        cardId: card.id,
+        sessionId: session.id,
+        sessionTitle: session.title || '',
+        keepExisting: true,
+      });
+      if (answer?.kept) {
+        toast('success', 'Cita añadida; la tarjeta ya tenía sesión.');
+        return;
+      }
+      toast('success', 'Cita añadida; la tarjeta entra en el Work Status.');
+      void refresh(true);
+    } catch (error) {
+      toast('error', `Cita añadida, pero no se pudo enlazar la tarjeta: ${error?.message || ''}`);
+    }
   });
   const edit = el('button', 'card-edit');
   edit.type = 'button';

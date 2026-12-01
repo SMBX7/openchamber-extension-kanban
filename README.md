@@ -183,8 +183,9 @@ The Work Status section beside the chat; it lets you work without opening the pa
 
 Every card has a quote button next to its pencil. Picking it pastes the card's citation into
 the message open in the chat: the board, the title, the id, the column and the details, so
-the agent can work the card without opening the panel. Citing does not move the card: it
-stays in its column until you or the agent move it.
+the agent can work the card without opening the panel. It also claims the card for the
+chat's session, so the card shows up in the Work Status: one still in IDEAS moves to
+IN PROGRESS. A card that already has a session keeps its link, and a done card stays done.
 
 ## Sessions: manual and automatic
 

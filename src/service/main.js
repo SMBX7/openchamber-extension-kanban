@@ -910,6 +910,13 @@ const routes = {
     const cardId = String(body.cardId || '');
     const sessionId = String(body.sessionId || '');
     if (!cardId || !sessionId) throw new PlankaError('Faltan la tarjeta o la sesión.', { kind: 'validation' });
+    // Citing a card claims it for the chat it was cited from, but it never
+    // steals a card another session already has: the cite keeps that link and
+    // the card stays where it is.
+    if (body.keepExisting === true) {
+      const existing = getLink(cardId);
+      if (existing) return { link: existing, kept: true };
+    }
     const config = readConfig();
     const boardId = await boardIdOf(config);
     const snapshot = await getSnapshot({ boardId });

@@ -385,6 +385,33 @@ try {
   assert.equal(link.link.sessionId, 'ses-test', 'the card points at that session');
   assert.equal(link.link.sessionTitle, 'Esta sesión', 'the link keeps the session title');
   assert.equal(link.link.batch, undefined, 'the link is not a batch link');
+
+  // Citing a card claims it for the chat it came from: the panel sends the link
+  // with `keepExisting`, so a card without a session enters the work column and
+  // one another session already has keeps its link.
+  const idea = await post('/card', projectA, { listId: backlog.id, name: 'Cita nueva' });
+  const cited = await post('/link', projectA, {
+    cardId: idea.card.id,
+    sessionId: 'ses-cite',
+    sessionTitle: 'Chat',
+    keepExisting: true,
+  });
+  assert.equal(cited.kept, undefined, 'a card without a link is claimed by the cite');
+  assert.equal(cited.link.sessionId, 'ses-cite', 'the cite links the card to the chat');
+  const citedSnapshot = await get('/snapshot', projectA);
+  const claimedList = citedSnapshot.lists.find((list) =>
+    list.cards.some((card) => card.id === idea.card.id),
+  );
+  assert.equal(claimedList.id, work.id, 'a cited card in IDEAS moves to the work column');
+  const kept = await post('/link', projectA, {
+    cardId: idea.card.id,
+    sessionId: 'ses-other',
+    sessionTitle: 'Otro chat',
+    keepExisting: true,
+  });
+  assert.equal(kept.kept, true, 'a cite on a linked card keeps the existing link');
+  const afterCite = await get(`/link?cardId=${idea.card.id}`, projectA);
+  assert.equal(afterCite.link.sessionId, 'ses-cite', 'the cite never steals the card');
 } finally {
   service.kill('SIGTERM');
   if (service.exitCode === null) {

@@ -3048,6 +3048,10 @@ var routes = {
     const cardId = String(body.cardId || "");
     const sessionId = String(body.sessionId || "");
     if (!cardId || !sessionId) throw new PlankaError("Faltan la tarjeta o la sesi\xF3n.", { kind: "validation" });
+    if (body.keepExisting === true) {
+      const existing = getLink(cardId);
+      if (existing) return { link: existing, kept: true };
+    }
     const config = readConfig();
     const boardId = await boardIdOf(config);
     const snapshot = await getSnapshot({ boardId });

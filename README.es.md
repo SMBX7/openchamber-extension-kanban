@@ -188,8 +188,10 @@ lateral derecha.
 
 Cada tarjeta lleva un botón de comillas junto al lápiz. Al pulsarlo, su cita se pega en el
 mensaje que tengas abierto en el chat: el tablero, el título, el id, la columna y los
-detalles, para que el agente la trabaje sin abrir el panel. Citar no mueve la tarjeta: se
-queda en su columna hasta que la muevas tú o la mueva el agente.
+detalles, para que el agente la trabaje sin abrir el panel. Además deja la tarjeta
+vinculada a la sesión de ese chat, así que aparece en el Work Status: si aún está en IDEAS
+pasa a EN PROGRESO. Una tarjeta que ya tiene sesión conserva su enlace, y una de HECHO no
+se toca.
 
 ## Sesiones: manual y automático
 
