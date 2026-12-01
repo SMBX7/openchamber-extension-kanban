@@ -1893,7 +1893,7 @@ var agentVersion = () => {
 };
 var agentCodeVersion = () => {
   try {
-    return "1.14.1" ? "1.14.1" : agentVersion();
+    return "1.14.2" ? "1.14.2" : agentVersion();
   } catch {
     return agentVersion();
   }
