@@ -2515,9 +2515,6 @@ ${checklist.join("\n")}` : ""
     }
     if (current.sessionId) head.append(openButton(current.sessionId));
     head.append(el2("span", "card-head-spacer"));
-    head.append(editButton(current));
-    head.append(citeButton(current, state.data?.workName || ""));
-    head.append(deleteButton(current));
     if (state.data?.backlogId) {
       const back = el2("button", "session-back");
       back.type = "button";
@@ -2528,10 +2525,16 @@ ${checklist.join("\n")}` : ""
       back.addEventListener("click", () => void backToIdeas(current));
       head.append(back);
     }
-    head.append(tickButton("Completar tarjeta", "Completar", () => act(`complete-${current.id}`)));
+    const actions = el2("div", "card-actions");
+    actions.append(
+      deleteButton(current),
+      tickButton("Completar tarjeta", "Completar", () => act(`complete-${current.id}`)),
+      editButton(current),
+      citeButton(current, state.data?.workName || "")
+    );
     const body = el2("div", "card-body");
     body.append(renderTitle(current));
-    card.append(head, body);
+    card.append(head, actions, body);
     if (state.askSession === current.id && !current.sessionId) {
       const row = el2("div", "card-pending");
       row.append(el2("span", "card-pending-text", "\xBFAbrir sesi\xF3n?"));
@@ -2558,13 +2561,18 @@ ${checklist.join("\n")}` : ""
     const card = el2("div", "card");
     const body = el2("div", "card-body");
     body.append(renderTitle(idea));
-    const meta = el2("span", "card-meta");
     const startIdea = () => {
       if (state.data?.project?.autoSession) state.askSession = idea.id;
       void act(`start-${idea.id}`);
     };
-    meta.append(editButton(idea), citeButton(idea, state.data?.backlogName || ""), deleteButton(idea), tickButton("Empezar idea", "Empezar", startIdea));
-    card.append(body, meta);
+    const actions = el2("div", "card-actions");
+    actions.append(
+      deleteButton(idea),
+      tickButton("Empezar idea", "Empezar", startIdea),
+      editButton(idea),
+      citeButton(idea, state.data?.backlogName || "")
+    );
+    card.append(body, actions);
     return card;
   };
   var renderSignature = "";

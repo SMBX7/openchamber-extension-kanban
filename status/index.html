@@ -268,6 +268,13 @@
       }
       .card.current .card-body { flex: none; }
       .card > .card-meta { align-self: flex-start; }
+      /* Los cuatro botones en un bloque de 2x2 pegado a la derecha: la papelera
+         y el tick arriba, el lápiz y la cita debajo, sin robar ancho al título. */
+      .card-actions {
+        flex: none; align-self: flex-start;
+        display: grid; grid-template-columns: repeat(2, 22px); grid-auto-rows: 22px; gap: 3px;
+      }
+      .card.current .card-actions { align-self: flex-end; }
       .card.current .card-name { flex: none; width: 100%; }
       .card-delete { color: var(--oc-muted); }
       .card-delete:hover {

@@ -768,9 +768,6 @@ const renderCurrent = (current) => {
 
   if (current.sessionId) head.append(openButton(current.sessionId));
   head.append(el('span', 'card-head-spacer'));
-  head.append(editButton(current));
-  head.append(citeButton(current, state.data?.workName || ''));
-  head.append(deleteButton(current));
   if (state.data?.backlogId) {
     const back = el('button', 'session-back');
     back.type = 'button';
@@ -781,11 +778,20 @@ const renderCurrent = (current) => {
     back.addEventListener('click', () => void backToIdeas(current));
     head.append(back);
   }
-  head.append(tickButton('Completar tarjeta', 'Completar', () => act(`complete-${current.id}`)));
+
+  // The four actions are one compact 2x2 block on the right: trash and tick on
+  // top, the pencil and the quote under them.
+  const actions = el('div', 'card-actions');
+  actions.append(
+    deleteButton(current),
+    tickButton('Completar tarjeta', 'Completar', () => act(`complete-${current.id}`)),
+    editButton(current),
+    citeButton(current, state.data?.workName || ''),
+  );
 
   const body = el('div', 'card-body');
   body.append(renderTitle(current));
-  card.append(head, body);
+  card.append(head, actions, body);
 
   if (state.askSession === current.id && !current.sessionId) {
     const row = el('div', 'card-pending');
@@ -814,13 +820,21 @@ const renderIdea = (idea) => {
   const card = el('div', 'card');
   const body = el('div', 'card-body');
   body.append(renderTitle(idea));
-  const meta = el('span', 'card-meta');
   const startIdea = () => {
     if (state.data?.project?.autoSession) state.askSession = idea.id;
     void act(`start-${idea.id}`);
   };
-  meta.append(editButton(idea), citeButton(idea, state.data?.backlogName || ''), deleteButton(idea), tickButton('Empezar idea', 'Empezar', startIdea));
-  card.append(body, meta);
+  // The four actions are one 2x2 block at the card's right edge: the title
+  // keeps the width, and the trash and tick read first, above the pencil and
+  // the quote.
+  const actions = el('div', 'card-actions');
+  actions.append(
+    deleteButton(idea),
+    tickButton('Empezar idea', 'Empezar', startIdea),
+    editButton(idea),
+    citeButton(idea, state.data?.backlogName || ''),
+  );
+  card.append(body, actions);
   return card;
 };
 
